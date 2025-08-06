@@ -1,0 +1,51 @@
+version: '3'
+
+tasks:
+  up:
+    desc: "Starts the MongoDB cluster"
+    cmds:
+      - docker-compose up -d
+
+  down:
+    desc: "Stops the MongoDB cluster"
+    cmds:
+      - docker-compose down
+
+  test-v2:
+    desc: "Tests MongoDB Go driver v2 in Docker"
+    cmds:
+      - echo "🔍 Testing MongoDB Go Driver v2"
+      - echo "==============================="
+      - docker build -t test-v2 testapp/
+      - echo "✅ Docker build successful with MongoDB driver v2"
+      - echo "🧪 Testing connection and transactions..."
+      - timeout 45 docker run --rm --network host -e "MONGO_URI=mongodb://localhost:27017,localhost:27018,localhost:27019/?replicaSet=rs0" test-v2
+      - echo "✅ MongoDB Go driver v2 test completed"
+      
+  status:
+    desc: "Shows MongoDB cluster status"
+    cmds:
+      - docker ps | grep mongo
+      - echo "Replica set status:"
+      - docker exec mongo1 mongosh --eval "rs.status().set + ' with ' + rs.status().members.length + ' members'" --quiet || echo "MongoDB not ready"
+      
+  logs:
+    desc: "Shows MongoDB cluster logs"
+    cmds:
+      - docker-compose logs --tail 50
+      
+  connect:
+    desc: "Connect to MongoDB primary node"
+    cmds:
+      - docker exec -it mongo1 mongosh
+      
+  clean:
+    desc: "Clean up Docker images and containers"
+    cmds:
+      - docker-compose down -v
+      - docker system prune -f
+      
+  help:
+    desc: "Show all available tasks"
+    cmds:
+      - task --list

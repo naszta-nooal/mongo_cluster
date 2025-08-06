@@ -1,0 +1,16 @@
+version: '3.8'
+services:
+  transaction-test:
+    build: ./test-transactions
+    depends_on:
+      - mongo1
+      - mongo2  
+      - mongo3
+    networks:
+      - mongo_cluster_default
+    environment:
+      - NODE_ENV=production
+
+networks:
+  mongo_cluster_default:
+    external: true
