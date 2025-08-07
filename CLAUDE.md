@@ -24,6 +24,28 @@ Use `task --list` or `task help` to see all available commands.
 - **View logs**: `docker-compose logs -f mongo1` (or mongo2, mongo3)
 - **Connection string**: `mongodb://localhost:27017,localhost:27018,localhost:27019/?replicaSet=rs0`
 
+### MongoDB Compass Connection
+To connect with MongoDB Compass, use one of these connection strings:
+
+**Option 1 - Direct Connection (Recommended)**:
+```
+mongodb://localhost:27017/?directConnection=true
+```
+
+**Option 2 - Full Replica Set** (requires adding hosts to `/etc/hosts`):
+1. Add these entries to `/etc/hosts`:
+   ```
+   127.0.0.1 mongo1
+   127.0.0.1 mongo2
+   127.0.0.1 mongo3
+   ```
+2. Use connection string:
+   ```
+   mongodb://localhost:27017,localhost:27018,localhost:27019/?replicaSet=rs0
+   ```
+
+Note: The direct connection option avoids DNS resolution issues with Docker container hostnames.
+
 ### Go Development
 - **Update dependencies**: `cd testapp && go mod tidy`
 - **Download dependencies**: `cd testapp && go mod download`
@@ -74,4 +96,4 @@ This project implements a MongoDB replica set testing environment with the follo
 - Connection issues: Use the full replica set connection string with all 3 nodes
 
 ## Update Memory
-- Updated memory placeholder for future updates
+- Added MongoDB Compass connection instructions with solutions for DNS resolution issues
